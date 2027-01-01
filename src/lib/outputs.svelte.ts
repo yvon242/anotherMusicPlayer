@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import { t } from './i18n';
 import { player } from './player.svelte';
 import { settings } from './settings.svelte';
 
@@ -29,7 +30,7 @@ class Outputs {
   system = $state.raw<{ name: string; bluetooth: boolean } | null>(null);
   /** Sortie choisie, si elle est branchée ; sinon on suit Windows. */
   selected = $derived(this.list.find((o) => o.id === settings.output?.id) ?? null);
-  label = $derived(this.selected ? short(this.selected) : (this.system?.name ?? 'Sortie audio'));
+  label = $derived(this.selected ? short(this.selected) : (this.system?.name ?? t.output));
   bluetooth = $derived((this.selected ?? this.system)?.bluetooth ?? false);
   missing = $derived(settings.output && !this.selected ? settings.output.name : null);
 
@@ -63,7 +64,7 @@ class Outputs {
     } catch (e) {
       settings.output = null;
       await player.setOutput('').catch(() => {});
-      player.notify(`Sortie audio indisponible : ${e}`);
+      player.notify(t.outputFailed(e));
     }
   }
 }

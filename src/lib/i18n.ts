@@ -1,0 +1,120 @@
+import type { BackgroundMode, Repeat } from './types';
+
+const fr = {
+  playing: 'EN LECTURE',
+  paused: 'EN PAUSE',
+  ready: 'PRÊT',
+  noMusic: 'Aucune musique',
+  dropHint: 'Déposez des fichiers ou un dossier',
+  addMusic: 'Ajouter de la musique',
+  dropToAdd: 'Déposez pour ajouter à la file',
+
+  position: 'Position',
+  positionOf: (time: string, total: string) => `${time} sur ${total}`,
+  previous: 'Précédent',
+  play: 'Lecture',
+  pause: 'Pause',
+  next: 'Suivant',
+  shuffle: 'Lecture aléatoire',
+  repeat: { off: 'Répétition désactivée', all: 'Répéter la file', one: 'Répéter la piste' } as Record<Repeat, string>,
+  volume: 'Volume',
+  mute: 'Couper le son',
+  unmute: 'Rétablir le son',
+
+  settings: 'Réglages',
+  alwaysOnTop: 'Garder au premier plan',
+  minimize: 'Réduire',
+  close: 'Fermer',
+  closePanel: 'Fermer le panneau',
+  background: 'Fond',
+  backgrounds: {
+    waves: 'Vagues',
+    aurora: 'Aurore',
+    particles: 'Particules',
+    spectrum: 'Spectre',
+    static: 'Fixe',
+  } as Record<BackgroundMode, string>,
+  coverColors: 'Couleurs tirées de la pochette',
+
+  output: 'Sortie audio',
+  changeOutput: (name: string) => `${name} — changer de sortie`,
+  windowsDefault: 'Par défaut de Windows',
+  notConnected: (name: string) => `${name} (non connecté)`,
+  outputFailed: (error: unknown) => `Sortie audio indisponible : ${error}`,
+
+  queue: "File d'attente",
+  files: 'Fichiers',
+  folder: 'Dossier',
+  save: 'Enregistrer',
+  clear: 'Vider',
+  remove: (title: string) => `Retirer ${title}`,
+  emptyQueue: 'Déposez ici des fichiers, un dossier ou une playlist M3U.',
+  musicFilter: 'Musique et playlists',
+  playlistFile: 'Ma playlist.m3u8',
+  skipped: (n: number) =>
+    n > 1 ? `${n} fichiers introuvables ou non pris en charge` : '1 fichier introuvable ou non pris en charge',
+  nothingFound: 'Aucun fichier audio trouvé',
+  addFailed: (error: unknown) => `Ajout impossible : ${error}`,
+  playlistSaved: 'Playlist enregistrée',
+  saveFailed: (error: unknown) => `Enregistrement impossible : ${error}`,
+  playFailed: (title: string) => `Lecture impossible : ${title}`,
+};
+
+const en: typeof fr = {
+  playing: 'NOW PLAYING',
+  paused: 'PAUSED',
+  ready: 'READY',
+  noMusic: 'No music',
+  dropHint: 'Drop files or a folder here',
+  addMusic: 'Add music',
+  dropToAdd: 'Drop to add to the queue',
+
+  position: 'Position',
+  positionOf: (time, total) => `${time} of ${total}`,
+  previous: 'Previous',
+  play: 'Play',
+  pause: 'Pause',
+  next: 'Next',
+  shuffle: 'Shuffle',
+  repeat: { off: 'Repeat off', all: 'Repeat queue', one: 'Repeat track' },
+  volume: 'Volume',
+  mute: 'Mute',
+  unmute: 'Unmute',
+
+  settings: 'Settings',
+  alwaysOnTop: 'Keep on top',
+  minimize: 'Minimize',
+  close: 'Close',
+  closePanel: 'Close panel',
+  background: 'Background',
+  backgrounds: { waves: 'Waves', aurora: 'Aurora', particles: 'Particles', spectrum: 'Spectrum', static: 'Still' },
+  coverColors: 'Use colors from the cover',
+
+  output: 'Audio output',
+  changeOutput: (name) => `${name} — change output`,
+  windowsDefault: 'Windows default',
+  notConnected: (name) => `${name} (not connected)`,
+  outputFailed: (error) => `Audio output unavailable: ${error}`,
+
+  queue: 'Queue',
+  files: 'Files',
+  folder: 'Folder',
+  save: 'Save',
+  clear: 'Clear',
+  remove: (title) => `Remove ${title}`,
+  emptyQueue: 'Drop files, a folder or an M3U playlist here.',
+  musicFilter: 'Music and playlists',
+  playlistFile: 'My playlist.m3u8',
+  skipped: (n) => (n > 1 ? `${n} files not found or not supported` : '1 file not found or not supported'),
+  nothingFound: 'No audio files found',
+  addFailed: (error) => `Could not add music: ${error}`,
+  playlistSaved: 'Playlist saved',
+  saveFailed: (error) => `Could not save: ${error}`,
+  playFailed: (title) => `Could not play: ${title}`,
+};
+
+/** WebView2 reprend la langue d'affichage de Windows ; l'anglais sert pour toutes les autres. */
+const french = /^fr\b/i.test(navigator.language);
+document.documentElement.lang = french ? 'fr' : 'en';
+
+export const t = french ? fr : en;

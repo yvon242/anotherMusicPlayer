@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from './i18n';
   import Icon from './Icon.svelte';
   import { outputs } from './outputs.svelte';
 
@@ -6,15 +7,15 @@
 </script>
 
 <!-- La liste native, invisible, couvre la pastille : celle-ci peut afficher un nom court. -->
-<div class="output" title="{outputs.label} — changer de sortie">
+<div class="output" title={t.changeOutput(outputs.label)}>
   <Icon name={outputs.bluetooth ? 'bluetooth' : 'speaker'} size={18} />
   <span>{outputs.label}</span>
-  <select aria-label="Sortie audio" value={outputs.selected?.id ?? ''} onchange={(e) => select(e.currentTarget.value)}>
-    <option value="">Par défaut de Windows{outputs.system ? ` — ${outputs.system.name}` : ''}</option>
+  <select aria-label={t.output} value={outputs.selected?.id ?? ''} onchange={(e) => select(e.currentTarget.value)}>
+    <option value="">{t.windowsDefault}{outputs.system ? ` — ${outputs.system.name}` : ''}</option>
     {#each outputs.list as output (output.id)}
       <option value={output.id}>{output.name}</option>
     {/each}
-    {#if outputs.missing}<option disabled>{outputs.missing} (non connecté)</option>{/if}
+    {#if outputs.missing}<option disabled>{t.notConnected(outputs.missing)}</option>{/if}
   </select>
 </div>
 

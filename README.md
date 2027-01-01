@@ -20,7 +20,7 @@ A small, minimalist player for your local music files on Windows: one frameless 
 
 Animated backgrounds are capped at 30 fps and stop drawing when playback is paused or the window is minimized.
 
-The interface is currently in French only.
+The interface is in French when Windows is displayed in French, and in English otherwise.
 
 ## Install
 

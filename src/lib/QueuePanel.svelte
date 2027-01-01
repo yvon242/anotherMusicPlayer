@@ -1,6 +1,7 @@
 <script lang="ts">
   import { open, save } from '@tauri-apps/plugin-dialog';
   import { time } from './format';
+  import { t } from './i18n';
   import Icon from './Icon.svelte';
   import { player } from './player.svelte';
 
@@ -13,7 +14,7 @@
   async function addFiles() {
     const paths = await open({
       multiple: true,
-      filters: [{ name: 'Musique et playlists', extensions: [...AUDIO, ...PLAYLISTS] }],
+      filters: [{ name: t.musicFilter, extensions: [...AUDIO, ...PLAYLISTS] }],
     });
     if (paths) await player.add(paths);
   }
@@ -22,16 +23,16 @@
     if (path) await player.add([path]);
   }
   async function savePlaylist() {
-    const path = await save({ defaultPath: 'Ma playlist.m3u8', filters: [{ name: 'Playlist', extensions: ['m3u8'] }] });
+    const path = await save({ defaultPath: t.playlistFile, filters: [{ name: 'Playlist', extensions: ['m3u8'] }] });
     if (path) await player.savePlaylist(path);
   }
 </script>
 
 <div class="tools">
-  <button onclick={addFiles}><Icon name="file" size={16} />Fichiers</button>
-  <button onclick={addFolder}><Icon name="folder" size={16} />Dossier</button>
-  <button onclick={savePlaylist} disabled={!player.queue.length}><Icon name="save" size={16} />Enregistrer</button>
-  <button class="clear" onclick={() => player.clear()} disabled={!player.queue.length}>Vider</button>
+  <button onclick={addFiles}><Icon name="file" size={16} />{t.files}</button>
+  <button onclick={addFolder}><Icon name="folder" size={16} />{t.folder}</button>
+  <button onclick={savePlaylist} disabled={!player.queue.length}><Icon name="save" size={16} />{t.save}</button>
+  <button class="clear" onclick={() => player.clear()} disabled={!player.queue.length}>{t.clear}</button>
 </div>
 
 {#if player.queue.length}
@@ -43,14 +44,14 @@
           <span class="name">{track.title}<small>{track.artist}</small></span>
           <time>{track.duration ? time(track.duration) : ''}</time>
         </button>
-        <button class="remove" onclick={() => player.remove(track)} aria-label="Retirer {track.title}">
+        <button class="remove" onclick={() => player.remove(track)} aria-label={t.remove(track.title)}>
           <Icon name="close" size={13} />
         </button>
       </li>
     {/each}
   </ol>
 {:else}
-  <p>Déposez ici des fichiers, un dossier ou une playlist M3U.</p>
+  <p>{t.emptyQueue}</p>
 {/if}
 
 <style>

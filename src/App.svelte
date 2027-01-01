@@ -4,6 +4,7 @@
   import defaultCover from './default-cover.svg';
   import Background from './lib/Background.svelte';
   import { time } from './lib/format';
+  import { t } from './lib/i18n';
   import Icon, { type IconName } from './lib/Icon.svelte';
   import OutputSelect from './lib/OutputSelect.svelte';
   import { outputs } from './lib/outputs.svelte';
@@ -18,10 +19,6 @@
   let hidden = $state(false);
   let dropping = $state(false);
   let volumeBeforeMute = 0.4;
-
-  const REPEAT = { off: 'Répétition désactivée', all: 'Répéter la file', one: 'Répéter la piste' };
-
-  const TITLES = { queue: "File d'attente", settings: 'Réglages' };
 
   const togglePanel = (name: 'queue' | 'settings') => (panel = panel === name ? null : name);
 
@@ -101,14 +98,14 @@
     <section class="track">
       <img src={player.cover ?? defaultCover} alt="" draggable="false" />
       <div class="info">
-        <div class="eyebrow">{player.current ? (player.playing ? 'EN LECTURE' : 'EN PAUSE') : 'PRÊT'}</div>
-        <h2 title={player.current?.title}>{player.current?.title ?? 'Aucune musique'}</h2>
+        <div class="eyebrow">{player.current ? (player.playing ? t.playing : t.paused) : t.ready}</div>
+        <h2 title={player.current?.title}>{player.current?.title ?? t.noMusic}</h2>
         {#if player.current}
           <div class="artist">{player.current.artist}</div>
           <div class="album">{player.current.album}</div>
         {:else}
-          <div class="artist">Déposez des fichiers ou un dossier</div>
-          <button class="open" onclick={() => (panel = 'queue')}>Ajouter de la musique</button>
+          <div class="artist">{t.dropHint}</div>
+          <button class="open" onclick={() => (panel = 'queue')}>{t.addMusic}</button>
         {/if}
       </div>
     </section>
@@ -118,8 +115,8 @@
         value={player.time}
         max={player.duration}
         step={0.1}
-        label="Position"
-        text="{time(player.time)} sur {time(player.duration)}"
+        label={t.position}
+        text={t.positionOf(time(player.time), time(player.duration))}
         ring
         disabled={!player.current}
         onchange={(v) => player.seek(v)}
@@ -130,31 +127,31 @@
     <section class="controls">
       <OutputSelect />
       <div class="transport">
-        <button class="skip" onclick={() => player.previous()} disabled={!player.current} aria-label="Précédent">
+        <button class="skip" onclick={() => player.previous()} disabled={!player.current} aria-label={t.previous}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M3 3h2.500v18H3zM21 4v16L7.500 12z" /></svg>
         </button>
-        <button class="play" onclick={() => player.toggle()} disabled={!player.current} aria-label={player.playing ? 'Pause' : 'Lecture'}>
+        <button class="play" onclick={() => player.toggle()} disabled={!player.current} aria-label={player.playing ? t.pause : t.play}>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor">
             <path d={player.playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M7 3.500v17L21 12z'} />
           </svg>
         </button>
-        <button class="skip" onclick={() => player.next()} disabled={!player.current} aria-label="Suivant">
+        <button class="skip" onclick={() => player.next()} disabled={!player.current} aria-label={t.next}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M18.500 3H21v18h-2.500zM3 4v16l13.500-8z" /></svg>
         </button>
       </div>
       <div class="extras">
-        {@render action('shuffle', 'Lecture aléatoire', toggleShuffle, settings.shuffle)}
-        {@render action('queue', "File d'attente", () => togglePanel('queue'), panel === 'queue')}
+        {@render action('shuffle', t.shuffle, toggleShuffle, settings.shuffle)}
+        {@render action('queue', t.queue, () => togglePanel('queue'), panel === 'queue')}
       </div>
     </section>
 
     <section class="volume">
-      {@render action(settings.volume > 0 ? 'volume' : 'muted', settings.volume > 0 ? 'Couper le son' : 'Rétablir le son', toggleMute)}
+      {@render action(settings.volume > 0 ? 'volume' : 'muted', settings.volume > 0 ? t.mute : t.unmute, toggleMute)}
       <Slider
         value={settings.volume}
         max={1}
         step={0.01}
-        label="Volume"
+        label={t.volume}
         text="{Math.round(settings.volume * 100)} %"
         onchange={(v) => player.setVolume(v)}
       />
@@ -163,29 +160,29 @@
   </div>
 
   <div class="repeat" inert={panel !== null}>
-    <button class={['icon', { on: settings.repeat !== 'off' }]} onclick={cycleRepeat} title={REPEAT[settings.repeat]} aria-label={REPEAT[settings.repeat]}>
+    <button class={['icon', { on: settings.repeat !== 'off' }]} onclick={cycleRepeat} title={t.repeat[settings.repeat]} aria-label={t.repeat[settings.repeat]}>
       <Icon name="repeat" size={18} />{#if settings.repeat === 'one'}<b>1</b>{/if}
     </button>
   </div>
 
   <div class="floating" inert={panel !== null}>
-    {@render action('sliders', 'Réglages', () => togglePanel('settings'))}
-    {@render action('pin', 'Garder au premier plan', () => (settings.alwaysOnTop = !settings.alwaysOnTop), settings.alwaysOnTop)}
-    {@render action('minimize', 'Réduire', () => win.minimize())}
-    {@render action('close', 'Fermer', () => win.close())}
+    {@render action('sliders', t.settings, () => togglePanel('settings'))}
+    {@render action('pin', t.alwaysOnTop, () => (settings.alwaysOnTop = !settings.alwaysOnTop), settings.alwaysOnTop)}
+    {@render action('minimize', t.minimize, () => win.minimize())}
+    {@render action('close', t.close, () => win.close())}
   </div>
 
   {#if panel}
     <aside class="panel">
       <div class="panel-title">
-        <h2>{TITLES[panel]}</h2>
-        {@render action('close', 'Fermer le panneau', () => (panel = null))}
+        <h2>{t[panel]}</h2>
+        {@render action('close', t.closePanel, () => (panel = null))}
       </div>
       {#if panel === 'queue'}<QueuePanel />{:else}<SettingsPanel />{/if}
     </aside>
   {/if}
 
-  {#if dropping}<div class="drop">Déposez pour ajouter à la file</div>{/if}
+  {#if dropping}<div class="drop">{t.dropToAdd}</div>{/if}
   <div class={["toast", { visible: player.message }]} role="status">{player.message}</div>
 </main>
 

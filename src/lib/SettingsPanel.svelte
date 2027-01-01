@@ -1,16 +1,17 @@
 <script lang="ts">
+  import { t } from './i18n';
   import { settings } from './settings.svelte';
   import { BACKGROUNDS } from './types';
 </script>
 
 <fieldset>
-  <legend>Fond</legend>
-  {#each BACKGROUNDS as { id, label }}
-    <label class="choice"><input type="radio" name="background" value={id} bind:group={settings.background} />{label}</label>
+  <legend>{t.background}</legend>
+  {#each BACKGROUNDS as id}
+    <label class="choice"><input type="radio" name="background" value={id} bind:group={settings.background} />{t.backgrounds[id]}</label>
   {/each}
 </fieldset>
-<label class="toggle"><input type="checkbox" bind:checked={settings.coverColors} />Couleurs tirées de la pochette</label>
-<label class="toggle"><input type="checkbox" bind:checked={settings.alwaysOnTop} />Garder au premier plan</label>
+<label class="toggle"><input type="checkbox" bind:checked={settings.coverColors} />{t.coverColors}</label>
+<label class="toggle"><input type="checkbox" bind:checked={settings.alwaysOnTop} />{t.alwaysOnTop}</label>
 
 <style>
   fieldset { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; padding: 0; border: 0; }

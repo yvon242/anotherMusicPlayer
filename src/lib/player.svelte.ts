@@ -1,4 +1,5 @@
 import { convertFileSrc, invoke } from '@tauri-apps/api/core';
+import { t } from './i18n';
 import { load, settings } from './settings.svelte';
 import type { Track } from './types';
 
@@ -82,9 +83,9 @@ class Player {
   async add(paths: string[], replace = false) {
     try {
       const { tracks, skipped } = await this.#scan(paths);
-      if (skipped) this.notify(`${skipped} fichier(s) introuvable(s) ou non pris en charge`);
+      if (skipped) this.notify(t.skipped(skipped));
       if (!tracks.length) {
-        if (!skipped) this.notify('Aucun fichier audio trouvé');
+        if (!skipped) this.notify(t.nothingFound);
         return;
       }
       const start = replace || !this.current;
@@ -94,7 +95,7 @@ class Player {
       this.#saveQueue();
       if (start) this.playTrack(added[0]);
     } catch (e) {
-      this.notify(`Ajout impossible : ${e}`);
+      this.notify(t.addFailed(e));
     }
   }
 
@@ -117,9 +118,9 @@ class Player {
   async savePlaylist(path: string) {
     try {
       await invoke('save_playlist', { path, entries: this.queue });
-      this.notify('Playlist enregistrée');
+      this.notify(t.playlistSaved);
     } catch (e) {
-      this.notify(`Enregistrement impossible : ${e}`);
+      this.notify(t.saveFailed(e));
     }
   }
 
@@ -249,7 +250,7 @@ class Player {
 
   #failed() {
     if (!this.current) return;
-    this.notify(`Lecture impossible : ${this.current.title}`);
+    this.notify(t.playFailed(this.current.title));
     const track = this.#neighbour(1, false);
     // Une seule passe : si rien n'est lisible, on s'arrête.
     if (track && ++this.#failures < this.#order.length) this.playTrack(track);
@@ -264,7 +265,7 @@ class Player {
       this.#gain = new GainNode(ctx);
       ctx.createMediaElementSource(this.#audio).connect(this.#analyser).connect(this.#gain).connect(ctx.destination);
       this.#applyVolume();
-      this.setOutput(this.#sink).catch((e) => this.notify(`Sortie audio indisponible : ${e}`));
+      this.setOutput(this.#sink).catch((e) => this.notify(t.outputFailed(e)));
     }
     if (this.#context.state !== 'running') void this.#context.resume();
   }

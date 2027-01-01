@@ -11,10 +11,4 @@ export type Repeat = 'off' | 'all' | 'one';
 
 export type BackgroundMode = 'waves' | 'aurora' | 'particles' | 'spectrum' | 'static';
 
-export const BACKGROUNDS: { id: BackgroundMode; label: string }[] = [
-  { id: 'waves', label: 'Vagues' },
-  { id: 'aurora', label: 'Aurore' },
-  { id: 'particles', label: 'Particules' },
-  { id: 'spectrum', label: 'Spectre' },
-  { id: 'static', label: 'Fixe' },
-];
+export const BACKGROUNDS: BackgroundMode[] = ['waves', 'aurora', 'particles', 'spectrum', 'static'];
